@@ -1,3 +1,4 @@
+using WashFlow.API.GraphQL;
 using Microsoft.EntityFrameworkCore;
 using WashFlow.API.GraphQL.Queries;
 using WashFlow.API.Persistence;
@@ -9,10 +10,14 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
         .AllowAnyHeader().AllowAnyMethod()));
 
 var connectionString = builder.Configuration.GetConnectionString("WashFlow");
-if (!string.IsNullOrWhiteSpace(connectionString))
-    builder.Services.AddDbContext<WashFlowDbContext>(options => options.UseNpgsql(connectionString));
 
-builder.Services.AddGraphQLServer().AddQueryType<HealthQueries>();
+builder.Services.AddDbContext<WashFlowDbContext>(options => options.UseNpgsql(connectionString));
+
+builder.Services.AddScoped<IOrderRepository, OrderRepository>();
+builder.Services.AddGraphQLServer()
+    .AddQueryType<HealthQueries>()
+    .AddTypeExtension<OrderQueries>()
+    .AddMutationType<OrderMutations>();
 
 var app = builder.Build();
 app.UseCors();
